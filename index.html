@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root {
+    --orange: #E86A2A;
+    --orange-light: #FFF4ED;
+    --bg: #FAFBFC;
+    --card-bg: #FFFFFF;
+    --card-bg-alt: #F6F8FA;
+    --accent-blue: #2E6FBB;
+    --accent-green: #1D7A47;
+    --accent-red: #C53030;
+    --accent-yellow: #B7791F;
+    --accent-purple: #6B46C1;
+    --text-primary: #1A202C;
+    --text-secondary: #4A5568;
+    --text-muted: #718096;
+    --border-color: #E2E8F0;
+    --border-light: #EDF2F7;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-md: 0 4px 6px rgba(0,0,0,0.05), 0 2px 4px rgba(0,0,0,0.03);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; background: var(--bg); color: var(--text-primary); line-height: 1.65; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 24px; }
+
+  /* Header */
+  .header { background: linear-gradient(135deg, #FFF7F0 0%, #FFF0E6 40%, #EBF4FF 100%); border-radius: 16px; padding: 40px; margin-bottom: 32px; border: 1px solid var(--border-color); box-shadow: var(--shadow-md); }
+  .header h1 { font-size: 2rem; margin-bottom: 8px; color: var(--text-primary); }
+  .header .subtitle { color: var(--text-secondary); font-size: 1.1rem; margin-bottom: 16px; }
+  .header .meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: 0.85rem; color: var(--text-secondary); }
+  .header .meta span { background: rgba(255,255,255,0.8); padding: 5px 14px; border-radius: 8px; border: 1px solid var(--border-color); }
+
+  /* Section */
+  .section { background: var(--card-bg); border-radius: 12px; padding: 28px; margin-bottom: 24px; border: 1px solid var(--border-color); box-shadow: var(--shadow); }
+  .section h2 { color: var(--orange); font-size: 1.4rem; margin-bottom: 16px; border-bottom: 2px solid var(--orange); padding-bottom: 8px; }
+  .section h3 { color: var(--accent-blue); font-size: 1.1rem; margin: 20px 0 10px 0; }
+  .section h4 { color: var(--text-primary); font-size: 1rem; margin: 16px 0 8px 0; font-weight: 600; }
+  .section p { margin-bottom: 12px; color: var(--text-secondary); }
+  .section ul, .section ol { margin-left: 20px; margin-bottom: 14px; color: var(--text-secondary); }
+  .section li { margin-bottom: 8px; }
+
+  /* Two-column grid */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 768px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* Cards */
+  .mini-card { background: var(--card-bg-alt); border-radius: 10px; padding: 18px; border: 1px solid var(--border-light); }
+  .mini-card h4 { color: var(--accent-blue); margin-top: 0; margin-bottom: 6px; }
+
+  /* Highlight boxes */
+  .highlight { border-left: 4px solid var(--orange); background: var(--orange-light); padding: 16px 20px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .highlight.green { border-left-color: var(--accent-green); background: #F0FFF4; }
+  .highlight.red { border-left-color: var(--accent-red); background: #FFF5F5; }
+  .highlight.blue { border-left-color: var(--accent-blue); background: #EBF8FF; }
+  .highlight.purple { border-left-color: var(--accent-purple); background: #FAF5FF; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 0.9rem; }
+  th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border-color); }
+  th { background: var(--card-bg-alt); color: var(--orange); font-weight: 600; }
+  td { color: var(--text-secondary); }
+  tr:hover td { background: #FAFBFC; }
+
+  /* Badge */
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; }
+  .badge.win { background: #F0FFF4; color: var(--accent-green); border: 1px solid #C6F6D5; }
+  .badge.risk { background: #FFF5F5; color: var(--accent-red); border: 1px solid #FED7D7; }
+  .badge.neutral { background: #EBF8FF; color: var(--accent-blue); border: 1px solid #BEE3F8; }
+  .badge.complement { background: #FAF5FF; color: var(--accent-purple); border: 1px solid #E9D8FD; }
+
+  /* Numbered steps */
+  .step { display: flex; gap: 16px; margin-bottom: 18px; align-items: flex-start; }
+  .step-num { flex-shrink: 0; width: 36px; height: 36px; background: var(--orange); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1rem; }
+  .step-content { flex: 1; }
+  .step-content strong { color: var(--text-primary); }
+
+  /* Quote */
+  blockquote { border-left: 3px solid var(--accent-blue); padding: 12px 16px; margin: 14px 0; background: #EBF8FF; border-radius: 0 8px 8px 0; font-style: italic; color: var(--text-secondary); }
+
+  .tag { display: inline-block; background: var(--orange-light); color: var(--orange); padding: 2px 8px; border-radius: 4px; font-size: 0.8rem; margin-right: 6px; }
+
+  a { color: var(--accent-blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* Strategy toggle cards */
+  .strategy-card { border-radius: 12px; padding: 24px; margin-bottom: 20px; border: 2px solid; }
+  .strategy-card.replace { border-color: var(--accent-green); background: #F0FFF4; }
+  .strategy-card.complement { border-color: var(--accent-purple); background: #FAF5FF; }
+  .strategy-card .strategy-label { display: inline-block; padding: 4px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+  .strategy-card.replace .strategy-label { background: var(--accent-green); color: white; }
+  .strategy-card.complement .strategy-label { background: var(--accent-purple); color: white; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>🚌 SBS Transit (SBST) — Partner Playbook</h1>
+    <div class="subtitle">Helping iZeno position Grafana Cloud for a DevSecOps & Infrastructure team running a large microservices environment — currently evaluating LogicMonitor</div>
+    <div class="meta">
+      <span>🏢 SBS Transit Ltd</span>
+      <span>🤝 Partner: iZeno</span>
+      <span>📍 Singapore</span>
+      <span>👤 Owner: DevSecOps + Infrastructure</span>
+      <span>📅 Prepared: 20 Apr 2026</span>
+      <span>👤 Prepared by: Rene Wong</span>
+    </div>
+  </div>
+
+  <!-- PROSPECT OVERVIEW -->
+  <div class="section">
+    <h2>1. Prospect Overview — SBS Transit</h2>
+    <div class="grid-2">
+      <div class="mini-card">
+        <h4>Company Profile</h4>
+        <ul>
+          <li><strong>Industry:</strong> Public Transit / Transportation</li>
+          <li><strong>Website:</strong> <a href="https://www.sbstransit.com.sg">sbstransit.com.sg</a></li>
+          <li><strong>HQ:</strong> Singapore</li>
+          <li><strong>Listed:</strong> SGX-listed subsidiary of ComfortDelGro Corporation</li>
+          <li><strong>Operations:</strong> Major bus and rail operator — runs Downtown Line (DTL), North East Line (NEL), Sengkang/Punggol LRT, and a large bus fleet</li>
+        </ul>
+      </div>
+      <div class="mini-card">
+        <h4>Opportunity Context</h4>
+        <ul>
+          <li><strong>Current evaluation:</strong> POC with LogicMonitor</li>
+          <li><strong>Project owner:</strong> DevSecOps + Infrastructure teams (dual stakeholders)</li>
+          <li><strong>Environment:</strong> Large microservices architecture</li>
+          <li><strong>Entry point:</strong> Partner-led — iZeno setting up initial meeting</li>
+          <li><strong>Stage:</strong> Early discovery / competitive positioning</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Why This Matters</h3>
+    <p>SBS Transit is a mission-critical public transit operator. System reliability directly impacts millions of daily commuters. With ownership spanning <strong>both DevSecOps and Infrastructure</strong>, the buyer needs a platform that serves both worlds — modern observability for microservices <em>and</em> robust infrastructure monitoring. This dual-stakeholder dynamic opens up <strong>two positioning strategies</strong>: Grafana Cloud as the complete platform, or Grafana Cloud as the ideal complement to LogicMonitor for the observability layer LM can't address.</p>
+  </div>
+
+  <!-- POSITIONING STRATEGY -->
+  <div class="section">
+    <h2>2. Positioning Strategy — Two Paths</h2>
+
+    <div class="highlight blue">
+      <strong>Key Insight:</strong> Because the project is co-owned by DevSecOps <em>and</em> Infrastructure, you have strategic flexibility. The Infra team may genuinely value LogicMonitor for device/server monitoring. The DevSecOps team needs observability, tracing, and security visibility that LM can't provide. <strong>Let the discovery conversation tell you which path to lean into</strong> — or propose both.
+    </div>
+
+    <div class="strategy-card complement">
+      <span class="strategy-label">Option A — Complement LogicMonitor</span>
+      <h4>Grafana Cloud as the Observability Layer alongside LogicMonitor</h4>
+      <p style="color:var(--text-secondary);">Position Grafana Cloud as the missing piece that fills LM's gaps — microservices observability, distributed tracing, log analytics, security observability, and DevOps workflows — while LM continues handling traditional infrastructure monitoring.</p>
+      <ul style="color:var(--text-secondary);">
+        <li><strong>Best when:</strong> The Infra team is happy with LM for servers/network and has political buy-in</li>
+        <li><strong>Message:</strong> "LogicMonitor is great for what it does — infrastructure monitoring. But it wasn't built for microservices observability or DevSecOps. Grafana Cloud fills that gap perfectly. Together, you get complete coverage."</li>
+        <li><strong>Grafana differentiator:</strong> Grafana's visualization layer can <strong>unify both</strong> — pull LM data alongside Grafana Cloud data into a single pane of glass via data source plugins</li>
+        <li><strong>Lower risk:</strong> No need to displace an active POC — position alongside it</li>
+      </ul>
+    </div>
+
+    <div class="strategy-card replace">
+      <span class="strategy-label">Option B — Full Platform (Replace)</span>
+      <h4>Grafana Cloud as the Complete Observability Platform</h4>
+      <p style="color:var(--text-secondary);">Position Grafana Cloud as the single platform that covers both infrastructure <em>and</em> microservices observability — eliminating the need for LogicMonitor entirely.</p>
+      <ul style="color:var(--text-secondary);">
+        <li><strong>Best when:</strong> SBST is early in their LM evaluation, cost consolidation matters, or LM is not meeting Infra team's expectations either</li>
+        <li><strong>Message:</strong> "Why run two platforms when one covers everything? Grafana Cloud monitors infrastructure, Kubernetes, microservices, logs, traces, and incidents — all in one, built on open standards."</li>
+        <li><strong>Grafana differentiator:</strong> Mimir (Prometheus metrics) + K8s Monitoring + 700+ integrations covers infrastructure monitoring comprehensively</li>
+        <li><strong>Higher impact:</strong> Larger deal size, simpler architecture, lower total cost</li>
+      </ul>
+    </div>
+
+    <h3>🎯 Recommended Approach</h3>
+    <div class="highlight">
+      <strong>Lead with "Complement" (Option A), discover toward "Replace" (Option B).</strong> This is less threatening, respects the Infra team's existing work, and gets your foot in the door. Once SBST sees Grafana Cloud's breadth during the POV, the conversation often naturally evolves toward consolidation. Let them arrive at that conclusion.
+    </div>
+  </div>
+
+  <!-- COMPETITIVE LANDSCAPE -->
+  <div class="section">
+    <h2>3. LogicMonitor — Where It Fits & Where It Doesn't</h2>
+
+    <p>Rather than framing this as "us vs. them," help SBST see the <strong>capability landscape</strong> clearly — where LogicMonitor excels, where Grafana Cloud excels, and where the gaps are.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Capability</th>
+          <th>LogicMonitor</th>
+          <th>Grafana Cloud</th>
+          <th>Assessment</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Infrastructure Monitoring</strong></td>
+          <td>Strong — servers, network, cloud resources, SNMP</td>
+          <td>Strong — Mimir + K8s Monitoring + 700+ integrations</td>
+          <td><span class="badge neutral">Both Strong</span></td>
+        </tr>
+        <tr>
+          <td><strong>Microservices Monitoring</strong></td>
+          <td>Limited — no native APM, no service maps for microservices</td>
+          <td>Application Observability with auto-discovery, service maps, RED metrics</td>
+          <td><span class="badge win">Grafana Advantage</span></td>
+        </tr>
+        <tr>
+          <td><strong>Distributed Tracing</strong></td>
+          <td>❌ Not available</td>
+          <td>✅ Tempo + TraceQL, trace-to-log-to-metric correlation</td>
+          <td><span class="badge win">Grafana Advantage</span></td>
+        </tr>
+        <tr>
+          <td><strong>Log Management</strong></td>
+          <td>Basic (LM Logs — limited query language)</td>
+          <td>Loki with LogQL — scalable, label-based, cost-efficient</td>
+          <td><span class="badge win">Grafana Advantage</span></td>
+        </tr>
+        <tr>
+          <td><strong>Kubernetes Monitoring</strong></td>
+          <td>Basic K8s resource metrics</td>
+          <td>Native K8s Monitoring — pod/node/namespace views, Knowledge Graph auto-discovery</td>
+          <td><span class="badge win">Grafana Advantage</span></td>
+        </tr>
+        <tr>
+          <td><strong>Security Observability</strong></td>
+          <td>Not a focus</td>
+          <td>Log-based security analytics, audit trails, integration with SIEM workflows</td>
+          <td><span class="badge win">Grafana Advantage</span></td>
+        </tr>
+        <tr>
+          <td><strong>OpenTelemetry Support</strong></td>
+          <td>Limited / emerging</td>
+          <td>Native — built on OTel semantic conventions, no proprietary agents</td>
+          <td><span class="badge win">Grafana Advantage</span></td>
+        </tr>
+        <tr>
+          <td><strong>AI / Anomaly Detection</strong></td>
+          <td>Threshold-based alerting</td>
+          <td>SAAFE anomaly detection, Grafana Assistant (AI-powered RCA), Knowledge Graph</td>
+          <td><span class="badge win">Grafana Advantage</span></td>
+        </tr>
+        <tr>
+          <td><strong>DevOps / IaC Workflows</strong></td>
+          <td>IT Ops-centric GUI</td>
+          <td>Developer-first: PromQL, LogQL, TraceQL, Terraform, GitOps</td>
+          <td><span class="badge win">Grafana Advantage</span></td>
+        </tr>
+        <tr>
+          <td><strong>Incident Management</strong></td>
+          <td>Requires external tools</td>
+          <td>Built-in IRM — on-call, incidents, post-mortems</td>
+          <td><span class="badge win">Grafana Advantage</span></td>
+        </tr>
+        <tr>
+          <td><strong>Network / Device Monitoring</strong></td>
+          <td>Strong — SNMP, NetFlow, agent-based</td>
+          <td>Possible via integrations, but not primary focus</td>
+          <td><span class="badge risk">LM Advantage</span></td>
+        </tr>
+        <tr>
+          <td><strong>Pricing Model</strong></td>
+          <td>Per-device licensing</td>
+          <td>Usage-based (telemetry volume) — microservices don't multiply cost</td>
+          <td><span class="badge win">Grafana Advantage</span></td>
+        </tr>
+        <tr>
+          <td><strong>Unified Visualization</strong></td>
+          <td>Own dashboards only</td>
+          <td>Can visualize data from 100+ sources including LM (single pane of glass)</td>
+          <td><span class="badge complement">Complement Value</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="highlight green">
+      <strong>Complement story:</strong> LogicMonitor covers the bottom row (network/device). Grafana Cloud covers everything above it. Together, SBST gets complete visibility. And Grafana's dashboard layer can <strong>unify both</strong> into a single view for leadership and NOC teams.
+    </div>
+  </div>
+
+  <!-- WHY GRAFANA CLOUD -->
+  <div class="section">
+    <h2>4. Why Grafana Cloud for SBS Transit</h2>
+
+    <h3>🎯 Alignment to SBST's Dual Stakeholders</h3>
+    <div class="grid-2">
+      <div class="mini-card">
+        <h4>🛡️ For the DevSecOps Team</h4>
+        <ul>
+          <li>Distributed tracing across microservices (Tempo)</li>
+          <li>Log-based security analytics and audit trails (Loki)</li>
+          <li>Infrastructure-as-Code via Terraform and GitOps</li>
+          <li>OpenTelemetry-native — no proprietary agents</li>
+          <li>AI-powered root cause analysis (Knowledge Graph + Assistant)</li>
+          <li>SLO tracking and error budget management</li>
+        </ul>
+      </div>
+      <div class="mini-card">
+        <h4>🖥️ For the Infrastructure Team</h4>
+        <ul>
+          <li>Prometheus-compatible metrics (Mimir) for servers and cloud</li>
+          <li>Kubernetes Monitoring with auto-discovery</li>
+          <li>700+ integrations (AWS, Azure, GCP, databases, etc.)</li>
+          <li>Unified dashboards that can also pull in LogicMonitor data</li>
+          <li>Alerting with routing, escalation, and on-call scheduling</li>
+          <li>Network monitoring via SNMP integrations</li>
+        </ul>
+      </div>
+      <div class="mini-card">
+        <h4>🔄 Large Microservices Estate</h4>
+        <p>Application Observability auto-discovers services, maps dependencies, and provides out-of-the-box RED metrics dashboards. The Knowledge Graph builds a live topology map — no manual configuration needed.</p>
+      </div>
+      <div class="mini-card">
+        <h4>🚆 Mission-Critical Transit Systems</h4>
+        <p>SLO tracking, proactive anomaly detection (SAAFE model), and Incident Response Management (IRM) ensure issues are detected before commuters are impacted. Open standards de-risk the investment for a government-linked entity.</p>
+      </div>
+    </div>
+
+    <h3>💡 Recommended Grafana Cloud Solution Stack</h3>
+    <table>
+      <thead>
+        <tr><th>Product</th><th>What It Does for SBST</th><th>Stakeholder</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Application Observability</strong></td>
+          <td>Auto-discovers microservices, service maps, RED metrics, trace-to-log correlation. 100+ pre-built dashboards.</td>
+          <td><span class="tag">DevSecOps</span></td>
+        </tr>
+        <tr>
+          <td><strong>Kubernetes Monitoring</strong></td>
+          <td>Full K8s visibility — pod, node, namespace, workload health. Auto-discovery via Knowledge Graph.</td>
+          <td><span class="tag">DevSecOps</span> <span class="tag">Infra</span></td>
+        </tr>
+        <tr>
+          <td><strong>Grafana Loki (Logs)</strong></td>
+          <td>Centralized log aggregation with LogQL. Security log analytics, audit trails, correlates with metrics/traces.</td>
+          <td><span class="tag">DevSecOps</span> <span class="tag">Infra</span></td>
+        </tr>
+        <tr>
+          <td><strong>Grafana Mimir (Metrics)</strong></td>
+          <td>Scalable Prometheus-compatible metrics. PromQL for DevOps teams already using Prometheus.</td>
+          <td><span class="tag">Infra</span></td>
+        </tr>
+        <tr>
+          <td><strong>Grafana Tempo (Traces)</strong></td>
+          <td>Distributed tracing with TraceQL. Visualize request flows across microservices.</td>
+          <td><span class="tag">DevSecOps</span></td>
+        </tr>
+        <tr>
+          <td><strong>Knowledge Graph</strong></td>
+          <td>Automated dependency mapping, SAAFE anomaly detection, AI-powered RCA Workbench.</td>
+          <td><span class="tag">DevSecOps</span> <span class="tag">Infra</span></td>
+        </tr>
+        <tr>
+          <td><strong>Grafana IRM</strong></td>
+          <td>On-call scheduling, incident management, and post-mortems — all native to Grafana.</td>
+          <td><span class="tag">DevSecOps</span> <span class="tag">Infra</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- DISCOVERY FRAMEWORK -->
+  <div class="section">
+    <h2>5. Discovery Meeting Framework for iZeno</h2>
+
+    <div class="highlight blue">
+      <strong>Meeting Objective:</strong> Understand SBST's observability and monitoring needs across <em>both</em> the DevSecOps and Infrastructure teams. Identify where LogicMonitor is (and isn't) meeting their needs. Position Grafana Cloud as either the complement or the complete platform. iZeno should lead the business conversation; Grafana SE can support the technical deep-dive.
+    </div>
+
+    <h3>🗣️ Opening the Conversation (The 3 P's)</h3>
+    <div class="mini-card" style="margin-bottom:16px">
+      <p><strong>Purpose:</strong> "We're here to understand your monitoring and observability needs — both from the infrastructure side and the DevSecOps side — and explore how Grafana Cloud can help address any gaps, whether as a complement to your existing tools or as a broader platform."</p>
+      <p><strong>Process:</strong> "We'd like to start by understanding your current setup, what's working well, and where the challenges are. Then we'll share how similar organizations have addressed these, and discuss whether a proof of value makes sense."</p>
+      <p><strong>Payoff:</strong> "By the end, you'll have a clear picture of what modern observability looks like for your microservices and infrastructure — and we'll determine together where Grafana Cloud fits best."</p>
+    </div>
+
+    <h3>📋 Discovery Questions — Prioritized by Relevance</h3>
+
+    <h4>Phase 1: Current State & Stakeholders</h4>
+    <ol>
+      <li>"Walk us through your current monitoring and observability setup — what tools are you using today?"</li>
+      <li>"We understand the project is driven by both DevSecOps and Infrastructure. How do these teams collaborate on monitoring today? Do they share tools or have separate stacks?"</li>
+      <li>"What prompted the evaluation of a new platform? What's the pain you're looking to solve?"</li>
+      <li>"How many microservices are you running? Are they containerized? Running on Kubernetes?"</li>
+      <li>"What languages and frameworks are your microservices built with?"</li>
+      <li>"Are you using or familiar with Prometheus, OpenTelemetry, or Grafana (OSS)?"</li>
+    </ol>
+
+    <h4>Phase 2: Pain Points & Gaps</h4>
+    <ol>
+      <li>"When a microservice has a performance issue, how does your team trace the request flow across services today?"</li>
+      <li>"In the LogicMonitor POC, are you able to see distributed traces across your microservices? Can you correlate logs with traces?"</li>
+      <li>"How do you currently map dependencies between microservices? Is this manual or automated?"</li>
+      <li>"How long does it take your team to go from an alert to identifying the root cause?"</li>
+      <li>"Do you find yourselves switching between multiple tools during an incident?"</li>
+      <li>"How do your DevOps teams manage alerting rules — via code/IaC, or through a GUI?"</li>
+    </ol>
+
+    <h4>Phase 3: Security & Compliance (for DevSecOps)</h4>
+    <ol>
+      <li>"What does your security observability look like today? Are you monitoring application-level security events alongside infrastructure telemetry?"</li>
+      <li>"How do you handle audit trails and security log analytics? Is this integrated with your monitoring or separate?"</li>
+      <li>"Are there compliance requirements (e.g., from LTA, IMDA, or internal policies) that drive your observability needs?"</li>
+      <li>"Is shift-left security — catching issues in staging or CI/CD — something your DevSecOps team is focused on?"</li>
+    </ol>
+
+    <h4>Phase 4: Business Impact</h4>
+    <ol>
+      <li>"What's the business impact when a transit system has a technology outage — passenger info, ticketing, scheduling?"</li>
+      <li>"How important is proactive issue detection before commuters or operations are impacted?"</li>
+      <li>"What does your incident response process look like today?"</li>
+      <li>"What does success look like for this project 6 months from now?"</li>
+    </ol>
+
+    <h4>Phase 5: Decision Criteria & LogicMonitor Sentiment</h4>
+    <ol>
+      <li>"What's working well in the LogicMonitor POC so far? What gaps have you noticed?"</li>
+      <li>"Are you looking for one platform to cover everything, or are you open to best-of-breed tools for different layers?"</li>
+      <li>"Is vendor lock-in or data portability a consideration?"</li>
+      <li>"What's your timeline? Is the LM POC on a fixed schedule?"</li>
+      <li>"Who else needs to be involved in the evaluation?"</li>
+    </ol>
+  </div>
+
+  <!-- KEY TALKING POINTS -->
+  <div class="section">
+    <h2>6. Key Talking Points for iZeno</h2>
+
+    <h3>🏆 The Narrative — Adapts to Either Strategy</h3>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <strong>Start with Respect for LogicMonitor</strong>
+        <p>"LogicMonitor is a solid infrastructure monitoring tool. If your Infra team is getting value from it for servers, network devices, and cloud resources, that's great. Our goal isn't to replace what's working — it's to fill the gaps for what's missing."</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <strong>Name the Gap: Microservices Observability</strong>
+        <p>"Where most infrastructure monitoring tools fall short is in the microservices layer — distributed tracing, service dependency mapping, trace-to-log correlation, and DevOps-native workflows. That's exactly what Grafana Cloud was built for."</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <strong>Address Both Stakeholders</strong>
+        <p>"For your Infrastructure team, Grafana Cloud provides Prometheus-compatible metrics, 700+ integrations, and can even pull in LogicMonitor data for unified dashboards. For your DevSecOps team, you get distributed tracing, log-based security analytics, Infrastructure-as-Code, and AI-powered root cause analysis — all in one platform."</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <strong>The Single Pane of Glass Value</strong>
+        <p>"Even if you keep LogicMonitor for infrastructure, Grafana is the world's most widely used visualization layer. You can build unified dashboards that pull data from LogicMonitor, Grafana Cloud, and any other source — giving your NOC and leadership teams a single view of everything."</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <strong>Open Standards = No Lock-in</strong>
+        <p>"Grafana Cloud is built on OpenTelemetry and Prometheus — industry standards used by millions. Your instrumentation is fully portable. For a government-linked entity like SBST, this de-risks your technology investment significantly."</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">6</div>
+      <div class="step-content">
+        <strong>Proven at Scale in Mission-Critical Environments</strong>
+        <p>"Companies like Siemens Mobility use Grafana for rail and transit monitoring. Roblox runs 99.99% uptime for 70M daily users. Property Finder migrated 300+ microservices to Grafana Cloud in 3 months — cutting costs by 50%. This is proven technology at serious scale."</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPLEMENT vs REPLACE DETAIL -->
+  <div class="section">
+    <h2>7. How the Complement Story Works</h2>
+
+    <div class="highlight purple">
+      <strong>Architecture Vision:</strong> LogicMonitor handles traditional infrastructure monitoring (servers, network, SNMP). Grafana Cloud handles everything above — microservices, Kubernetes, logs, traces, security observability, and incident response. Grafana dashboards unify both into a single view.
+    </div>
+
+    <h3>Complement Architecture</h3>
+    <table>
+      <thead>
+        <tr><th>Layer</th><th>Tool</th><th>What It Covers</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Network & Devices</strong></td>
+          <td>LogicMonitor</td>
+          <td>SNMP, NetFlow, switches, routers, physical infrastructure</td>
+        </tr>
+        <tr>
+          <td><strong>Servers & Cloud Resources</strong></td>
+          <td>LogicMonitor + Grafana Cloud (Mimir)</td>
+          <td>Both can handle this — overlap zone</td>
+        </tr>
+        <tr>
+          <td><strong>Kubernetes & Containers</strong></td>
+          <td>Grafana Cloud</td>
+          <td>K8s Monitoring, pod/node/namespace, auto-discovery</td>
+        </tr>
+        <tr>
+          <td><strong>Microservices / APM</strong></td>
+          <td>Grafana Cloud</td>
+          <td>App Observability, distributed tracing, service maps</td>
+        </tr>
+        <tr>
+          <td><strong>Logs & Security</strong></td>
+          <td>Grafana Cloud (Loki)</td>
+          <td>Centralized logs, security analytics, audit trails</td>
+        </tr>
+        <tr>
+          <td><strong>Incident Response</strong></td>
+          <td>Grafana Cloud (IRM)</td>
+          <td>On-call, incidents, post-mortems</td>
+        </tr>
+        <tr>
+          <td><strong>Unified Visualization</strong></td>
+          <td>Grafana Dashboards</td>
+          <td>Single pane of glass pulling from all sources including LM</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Why This Appeals to Both Teams</h3>
+    <div class="grid-2">
+      <div class="mini-card">
+        <h4>Infrastructure Team Wins</h4>
+        <ul>
+          <li>Keeps the LM investment they've been evaluating</li>
+          <li>Gets <em>better</em> dashboards via Grafana visualization</li>
+          <li>Gains K8s monitoring they don't get from LM</li>
+          <li>Unified view across both tools</li>
+        </ul>
+      </div>
+      <div class="mini-card">
+        <h4>DevSecOps Team Wins</h4>
+        <ul>
+          <li>Gets the observability stack they actually need</li>
+          <li>Distributed tracing, log analytics, security observability</li>
+          <li>IaC/GitOps workflows match their culture</li>
+          <li>OpenTelemetry — no vendor lock-in</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- HANDLING OBJECTIONS -->
+  <div class="section">
+    <h2>8. Anticipated Objections & Responses</h2>
+
+    <div class="mini-card" style="margin-bottom:16px">
+      <h4>"We've already started a POC with LogicMonitor"</h4>
+      <p><strong>Response:</strong> "That's great — and we're not here to disrupt that. We'd actually love to show how Grafana Cloud complements LogicMonitor. Your LM POC covers infrastructure. Let us run a parallel proof of value on your microservices — distributed tracing, service maps, log analytics. You'll see each tool's strengths side by side, and you can decide what combination works best."</p>
+    </div>
+
+    <div class="mini-card" style="margin-bottom:16px">
+      <h4>"LogicMonitor covers our needs"</h4>
+      <p><strong>Response:</strong> "For infrastructure, it may. But can you trace a request across 50 microservices? Can you correlate logs with traces? Can you auto-discover service dependencies? Can your DevSecOps team manage alerting as code? These are observability requirements that complement what LM does well."</p>
+    </div>
+
+    <div class="mini-card" style="margin-bottom:16px">
+      <h4>"We don't want to manage two platforms"</h4>
+      <p><strong>Response:</strong> "Totally understand. Two options: First, Grafana Cloud can actually cover infrastructure monitoring too — Prometheus metrics, 700+ integrations, K8s monitoring. So it can be your single platform if you prefer. Second, even if you keep LM, Grafana dashboards become your single pane of glass — one place for your team to look, pulling data from every source."</p>
+    </div>
+
+    <div class="mini-card" style="margin-bottom:16px">
+      <h4>"How mature is Grafana in the enterprise space?"</h4>
+      <p><strong>Response:</strong> "Grafana has 25+ million users globally and 7,000+ organizations on Grafana Cloud. Enterprise customers include Roblox, Siemens, Uber, ASOS, Delivery Hero, SailPoint, and many more. Grafana is the most widely used observability visualization tool in the world."</p>
+    </div>
+
+    <div class="mini-card" style="margin-bottom:16px">
+      <h4>"What about cost?"</h4>
+      <p><strong>Response:</strong> "Grafana Cloud uses usage-based pricing — you pay for the telemetry you send, not per-device or per-host. In a microservices environment, this is critical — 200 containers don't cost 200x. Plus, Adaptive Telemetry can reduce data costs up to 80%. Even running Grafana Cloud alongside LM, many customers find the total cost lower than a single legacy APM vendor."</p>
+    </div>
+
+    <div class="mini-card" style="margin-bottom:16px">
+      <h4>"We need security observability too"</h4>
+      <p><strong>Response:</strong> "That's a great fit for your DevSecOps team. Grafana Loki provides centralized log analytics that supports security use cases — audit trails, anomaly detection in log patterns, and integration with SIEM workflows. Combined with distributed tracing, you can trace security-relevant events across your entire microservices architecture."</p>
+    </div>
+  </div>
+
+  <!-- PROOF POINTS -->
+  <div class="section">
+    <h2>9. Customer Proof Points</h2>
+    <table>
+      <thead>
+        <tr><th>Customer</th><th>Relevance to SBST</th><th>Key Outcome</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Siemens Mobility</strong></td>
+          <td>🚊 Rail/transit sector — closest industry parallel</td>
+          <td>Uses Grafana for rail observability, passenger data monitoring, and IoT at massive scale</td>
+        </tr>
+        <tr>
+          <td><strong>Property Finder</strong></td>
+          <td>🔄 300+ microservices on K8s, migrated from Datadog</td>
+          <td>50%+ cost reduction, full-stack visibility in 3 months, restored 30-day retention</td>
+        </tr>
+        <tr>
+          <td><strong>MiQ</strong></td>
+          <td>🔧 Consolidated 18 tools across 8 K8s clusters</td>
+          <td>Reduced troubleshooting time from 1 hour to under 15 minutes</td>
+        </tr>
+        <tr>
+          <td><strong>Roblox</strong></td>
+          <td>📈 Massive scale, mission-critical</td>
+          <td>99.99% uptime with Grafana Cloud, 70M daily active users</td>
+        </tr>
+        <tr>
+          <td><strong>SpotOn</strong></td>
+          <td>📊 OpenTelemetry adoption</td>
+          <td>"App Observability significantly accelerated our OTel adoption" — out-of-the-box dashboards</td>
+        </tr>
+        <tr>
+          <td><strong>SailPoint</strong></td>
+          <td>💰 Cost optimization + security</td>
+          <td>Manages cardinality and costs while scaling observability across enterprise SaaS</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- POV PLAN -->
+  <div class="section">
+    <h2>10. Recommended Next Steps — POV Plan</h2>
+
+    <div class="highlight green">
+      <strong>Goal:</strong> Secure agreement for a Proof of Value (POV) running alongside or after the LogicMonitor POC. Focus on the layers LM can't cover — microservices observability, distributed tracing, and DevSecOps workflows. Show the "complement" value immediately; let the "replace" conversation emerge naturally.
+    </div>
+
+    <h3>Suggested POV Scope</h3>
+    <div class="grid-2">
+      <div class="mini-card">
+        <h4>Phase 1: Instrument & Discover (Week 1-2)</h4>
+        <ul>
+          <li>Instrument 3-5 key microservices with OpenTelemetry (or Grafana Beyla for zero-code)</li>
+          <li>Deploy Kubernetes Monitoring on one cluster</li>
+          <li>Let Knowledge Graph auto-discover entities and dependencies</li>
+          <li>Ship logs to Loki with correlation IDs</li>
+          <li>Build a unified dashboard pulling both Grafana Cloud + LM data</li>
+        </ul>
+      </div>
+      <div class="mini-card">
+        <h4>Phase 2: Demonstrate Value (Week 2-3)</h4>
+        <ul>
+          <li>Show auto-generated service map and dependency topology</li>
+          <li>Demonstrate trace-to-log-to-metric correlation</li>
+          <li>Set up SLOs for key services</li>
+          <li>Walkthrough RCA Workbench with simulated incident</li>
+          <li>Show Adaptive Telemetry cost optimization</li>
+          <li>Demo the unified pane of glass (LM + Grafana Cloud)</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>Success Criteria to Propose</h3>
+    <ol>
+      <li><strong>Auto-discovery:</strong> Can the platform automatically map all microservices and their dependencies?</li>
+      <li><strong>Distributed tracing:</strong> Can we trace a request end-to-end across services?</li>
+      <li><strong>Cross-signal correlation:</strong> Can we jump from a metric anomaly to the related trace and logs?</li>
+      <li><strong>Time to root cause:</strong> Can we go from alert to root cause in under 10 minutes?</li>
+      <li><strong>DevSecOps fit:</strong> Can alerting and dashboards be managed as code (Terraform/GitOps)?</li>
+      <li><strong>Complement value:</strong> Can we visualize LogicMonitor data alongside Grafana Cloud data in one view?</li>
+    </ol>
+
+    <h3>iZeno's Role in the Meeting</h3>
+    <ol>
+      <li><strong>Lead the business conversation</strong> — leverage your existing relationship with SBST</li>
+      <li><strong>Set the frame early</strong> — "We brought Grafana because your use case spans DevSecOps and microservices — areas where you need observability on top of infrastructure monitoring"</li>
+      <li><strong>Acknowledge LM, don't attack</strong> — "LogicMonitor is doing its job. We want to show what else is possible for the observability gaps"</li>
+      <li><strong>Ask the discovery questions</strong> — especially around pain with microservices, tracing, and security observability</li>
+      <li><strong>Propose the POV alongside LM</strong> — "Let's run a 2-3 week proof of value on your microservices layer — no disruption to your LM POC"</li>
+      <li><strong>Follow up with the Grafana AE/SE</strong> — coordinate on POV scope and technical support</li>
+    </ol>
+  </div>
+
+  <!-- QUICK REFERENCE -->
+  <div class="section">
+    <h2>11. Quick Reference Card for iZeno</h2>
+    <div class="highlight">
+      <h4 style="color:var(--orange); margin-bottom:8px;">The 30-Second Pitch</h4>
+      <p>"SBS Transit is running a large microservices environment with ownership across DevSecOps and Infrastructure. <strong>LogicMonitor is strong for infrastructure monitoring — but it wasn't built for microservices observability, distributed tracing, or DevSecOps workflows.</strong> Grafana Cloud fills that gap perfectly — auto-discovering services, tracing requests end-to-end, providing security-aware log analytics, and giving your team developer-first tooling. You can run it <strong>alongside LogicMonitor</strong> with unified dashboards, or as your complete platform. It's built on open standards, priced by usage, and trusted by Siemens Mobility, Roblox, and 7,000+ organizations. Let us show you the difference in a 2-3 week proof of value."</p>
+    </div>
+
+    <h3>Top 5 Questions for Meeting 1</h3>
+    <ol>
+      <li>"What pain drove this initiative — what's not working today?"</li>
+      <li>"How do your DevSecOps and Infra teams each use monitoring differently?"</li>
+      <li>"Can you trace requests across microservices in the LM POC?"</li>
+      <li>"What does your security observability look like — is it integrated or separate?"</li>
+      <li>"Are you open to a best-of-breed approach, or do you need one platform?"</li>
+    </ol>
+  </div>
+
+  <!-- RESOURCES -->
+  <div class="section">
+    <h2>12. Resources & Links</h2>
+    <table>
+      <thead><tr><th>Resource</th><th>Link</th></tr></thead>
+      <tbody>
+        <tr><td>Siemens Mobility Case Study</td><td><a href="https://grafana.com/success/siemens/">grafana.com/success/siemens</a></td></tr>
+        <tr><td>Property Finder Case Study (300+ microservices)</td><td><a href="https://grafana.com/success/property-finder/">grafana.com/success/property-finder</a></td></tr>
+        <tr><td>MiQ Case Study (18 tools → unified)</td><td><a href="https://grafana.com/success/miq/">grafana.com/success/miq</a></td></tr>
+        <tr><td>Application Observability Product Page</td><td><a href="https://grafana.com/products/cloud/application-observability/">grafana.com — App O11y</a></td></tr>
+        <tr><td>Kubernetes Monitoring Product Page</td><td><a href="https://grafana.com/products/cloud/kubernetes-monitoring/">grafana.com — K8s Monitoring</a></td></tr>
+        <tr><td>App Observability Overview Video</td><td><a href="https://www.youtube.com/watch?v=6DpuSv0o4pE">YouTube — App O11y</a></td></tr>
+        <tr><td>Knowledge Graph + DB O11y Demo (ObsCON)</td><td><a href="https://youtu.be/sUTx90rWI-g?si=qVuqBKLtS-UVQVnB&t=1219">YouTube — ObsCON Keynote</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div style="text-align:center; color:var(--text-muted); font-size:0.8rem; padding:20px 0;">
+    Grafana Labs — Confidential | Prepared for iZeno partner use | April 2026
+  </div>
+
+</div>
+</body>
+</html>
